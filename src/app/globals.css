@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Variables que leen los componentes de shadcn/ui (src/components/ui), apuntando a los tokens de abajo. */
+@theme inline {
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-on-ink);
+  --color-secondary: var(--color-track);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-track);
+  --color-muted-foreground: var(--color-ink-soft);
+  --color-accent: var(--color-track);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-ink-soft);
+  --font-sans: var(--font-sans);
+  /* Títulos editoriales (Newsreader, cargada en layout.tsx). */
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-heading: var(--font-sans);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
+/* Tokens de la app: papel crema, tinta carbón, vino y terracota. El modo oscuro sigue al sistema (redefinidos abajo). */
+@theme {
+  --color-canvas: #f3efe9;
+  --color-surface: #fbf9f6;
+  --color-ink: #231f1f;
+  /* Texto sobre `bg-ink` (botón principal). */
+  --color-on-ink: #fbf9f6;
+  --color-ink-soft: #6e6460;
+  --color-line: #e3ddd4;
+  --color-line-strong: #d4ccc1;
+  --color-track: #e9e3da;
+  /* Acento terracota, "etiqueta de vinil": insignias, disco activo, foco del visor. */
+  --color-accent-brand: #a84d26;
+  --color-accent-soft: #f3e1d6;
+  /* Vino: fondos destacados (portada del disco, último agregado), siempre con texto `on-wine`. */
+  --color-wine: #5a1f2c;
+  --color-on-wine: #f6efe9;
+  --color-danger: #b42318;
+
+  --radius-card: 20px;
+  --radius-control: 14px;
+
+  --shadow-card: 0 1px 3px rgba(35, 31, 31, 0.06), 0 6px 20px rgba(35, 31, 31, 0.06);
+  --shadow-cover: 0 2px 4px rgba(35, 31, 31, 0.12), 0 12px 28px rgba(35, 31, 31, 0.18);
+
+  /* Brillo que cruza una portada mientras carga (`animate-shimmer`). */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #141112;
+    --color-surface: #1e1a1b;
+    --color-ink: #f1ece6;
+    --color-on-ink: #1e1a1b;
+    --color-ink-soft: #a99f99;
+    --color-line: #2c2627;
+    --color-line-strong: #3a3334;
+    --color-track: #272223;
+    --color-accent-brand: #e0835a;
+    --color-accent-soft: rgba(224, 131, 90, 0.16);
+    --color-wine: #43171f;
+    --color-danger: #f97066;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+    --shadow-cover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-canvas text-ink;
+  }
+}
