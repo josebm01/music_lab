@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpDown, CalendarDays, Clock3, Disc3, MicVocal } from "lucide-react";
 import type { CollectionEntry } from "@/lib/collection";
+import { useCollectionView } from "@/lib/collection-view";
+import { CollectionSpines } from "@/components/collection/CollectionSpines";
 import { PillSelect } from "@/components/collection/PillSelect";
+import { ViewToggle } from "@/components/collection/ViewToggle";
 import { CoverArt } from "@/components/shared/CoverArt";
 import {
   formatKind,
@@ -111,12 +114,13 @@ function sortItems(items: CollectionEntry[], order: SortOrder): CollectionEntry[
 }
 
 /**
- * Toda la colección en cuadrícula. Se ordena por llegada, duración, artista o año y, si hay más de un soporte,
+ * Toda la colección, en cuadrícula de portadas o como estante de lomos (vista guardada en el navegador). Se ordena por llegada, duración, artista o año y, si hay más de un soporte,
  * se filtra por formato.
  */
 export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
   const [format, setFormat] = useState<FormatKind | null>(null);
   const [order, setOrder] = useState<SortOrder>("recent");
+  const [view, setView] = useCollectionView();
 
   const kinds = new Set(items.map((item) => formatKind(item.release.format)));
   const formats = KIND_ORDER.filter((kind) => kinds.has(kind));
@@ -126,9 +130,12 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-serif text-[22px] font-medium">Toda la colección</h2>
-        <p className="text-sm text-ink-soft tabular-nums">{visible.length === 1 ? "1 disco" : `${visible.length} discos`}</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <h2 className="text-[22px] font-semibold">Toda la colección</h2>
+          <p className="text-sm text-ink-soft tabular-nums">{visible.length === 1 ? "1 disco" : `${visible.length} discos`}</p>
+        </div>
+        <ViewToggle view={view} onChange={setView} />
       </div>
 
       <div className="flex flex-col">
@@ -181,48 +188,52 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
-        {visible.map(({ id, release }) => {
-          const kind = formatKind(release.format);
-          return (
-            <li key={id}>
-              <Link href={`/releases/${release.id}`} className="group flex flex-col gap-2.5">
-                <div className="relative">
-                  <CoverArt
-                    releaseId={release.id}
-                    hasCover={release.hasCover}
-                    alt={`Portada de ${release.title}`}
-                    className="rounded-lg shadow-card transition-transform group-hover:-translate-y-0.5"
-                  />
-                  {kind !== "Otro" && (
-                    <span className={cn(badge, "left-2")}>
-                      <Disc3 className="size-3" aria-hidden />
-                      {KIND_LABELS[kind]}
-                    </span>
-                  )}
-                  {release.totalMs > 0 && (
-                    <span className={cn(badge, "right-2 tabular-nums")}>
-                      <Clock3 className="size-3" aria-hidden />
-                      <span className="sr-only">Duración: </span>
-                      {formatTotalLength(release.totalMs)}
-                    </span>
-                  )}
-                </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="truncate text-[15px] leading-snug font-semibold">{release.title}</p>
-                  <p className="truncate text-[13px] text-ink-soft">{release.artist}</p>
-                  <p className="truncate text-xs text-ink-soft tabular-nums">
-                    {releaseSummary([
-                      releaseYear(release.date),
-                      release._count.tracks ? trackCountLabel(release._count.tracks) : null,
-                    ])}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {view === "spines" ? (
+        <CollectionSpines items={visible} />
+      ) : (
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+          {visible.map(({ id, release }) => {
+            const kind = formatKind(release.format);
+            return (
+              <li key={id}>
+                <Link href={`/releases/${release.id}`} className="group flex flex-col gap-2.5">
+                  <div className="relative">
+                    <CoverArt
+                      releaseId={release.id}
+                      hasCover={release.hasCover}
+                      alt={`Portada de ${release.title}`}
+                      className="rounded-lg shadow-card transition-transform group-hover:-translate-y-0.5"
+                    />
+                    {kind !== "Otro" && (
+                      <span className={cn(badge, "left-2")}>
+                        <Disc3 className="size-3" aria-hidden />
+                        {KIND_LABELS[kind]}
+                      </span>
+                    )}
+                    {release.totalMs > 0 && (
+                      <span className={cn(badge, "right-2 tabular-nums")}>
+                        <Clock3 className="size-3" aria-hidden />
+                        <span className="sr-only">Duración: </span>
+                        {formatTotalLength(release.totalMs)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="truncate text-[15px] leading-snug font-semibold">{release.title}</p>
+                    <p className="truncate text-[13px] text-ink-soft">{release.artist}</p>
+                    <p className="truncate text-xs text-ink-soft tabular-nums">
+                      {releaseSummary([
+                        releaseYear(release.date),
+                        release._count.tracks ? trackCountLabel(release._count.tracks) : null,
+                      ])}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }
