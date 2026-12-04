@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Newsreader } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { APP_DESCRIPTION, APP_NAME, THEME_COLORS } from "@/lib/brand";
 import "./globals.css";
 
 const dmSans = DM_Sans({
   variable: "--font-sans",
-  subsets: ["latin"],
-});
-
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
   subsets: ["latin"],
 });
 
@@ -30,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${dmSans.variable} ${newsreader.variable} h-full antialiased`}>
+    <html lang="es" className={`${dmSans.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
         <BottomNav />

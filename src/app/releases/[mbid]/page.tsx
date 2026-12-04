@@ -87,7 +87,7 @@ async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "p
                   {releaseTypeLabel(release.primaryType)}
                 </p>
               )}
-              <h1 className="font-serif text-[32px] leading-[1.08] font-medium text-balance sm:text-[38px]">{release.title}</h1>
+              <h1 className="text-[32px] leading-[1.08] font-semibold text-balance sm:text-[38px]">{release.title}</h1>
               <p className="text-base font-medium text-on-wine/85">{release.artist}</p>
               <p className="text-sm text-on-wine/65">
                 {releaseSummary([releaseYear(release.date), countryName(release.country), release.format])}
@@ -100,7 +100,7 @@ async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "p
 
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-serif text-[22px] font-medium">Canciones</h2>
+          <h2 className="text-[22px] font-semibold">Canciones</h2>
           <p className="text-sm text-ink-soft tabular-nums">
             {trackCountLabel(release.tracks.length)}
             {totalMs > 0 && ` · ${formatDuration(totalMs)}`}
@@ -111,7 +111,7 @@ async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "p
 
       {details.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-serif text-[22px] font-medium">La edición</h2>
+          <h2 className="text-[22px] font-semibold">La edición</h2>
           <dl className="divide-y divide-line border-y border-line text-sm">
             {details.map((detail) => (
               <div key={detail.label} className="flex items-baseline justify-between gap-4 py-2.5">

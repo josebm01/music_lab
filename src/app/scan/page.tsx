@@ -9,7 +9,7 @@ export default function ScanPage() {
   return (
     <PageContainer>
       <header>
-        <h1 className="font-serif text-[34px] leading-[1.05] font-medium tracking-[-0.015em]">Escanear disco</h1>
+        <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-0.015em]">Escanear disco</h1>
       </header>
       <ScanFlow />
     </PageContainer>

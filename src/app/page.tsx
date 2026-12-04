@@ -16,7 +16,7 @@ export default function CollectionPage() {
         <p className="text-xs font-semibold tracking-[0.18em] text-ink-soft uppercase">{APP_NAME}</p>
         <SignOutButton />
       </header>
-      <h1 className="font-serif text-[40px] leading-[1.05] font-medium tracking-[-0.015em]">Mi colección</h1>
+      <h1 className="text-[40px] leading-[1.05] font-semibold tracking-[-0.015em]">Mi colección</h1>
       <Suspense fallback={<CollectionSkeleton />}>
         <CollectionContent />
       </Suspense>
@@ -31,7 +31,7 @@ async function CollectionContent() {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-card bg-surface px-6 py-12 text-center shadow-card">
-        <p className="font-serif text-2xl font-medium">Aún no tienes discos</p>
+        <p className="text-2xl font-semibold">Aún no tienes discos</p>
         <p className="max-w-xs text-sm text-ink-soft">Escanea el código de barras de un disco para agregarlo con sus canciones.</p>
         <Link
           href="/scan"
