@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Copia local de un release de MusicBrainz: una edición concreta de un álbum (país, año, formato, código de
+/// barras). Se guarda la primera vez que se consulta para no volver a pedirlo a la API (límite de 1 petición/s).
+model Release {
+  /// MBID del release en MusicBrainz.
+  id              String           @id @db.Uuid
+  /// Álbum "abstracto" que agrupa todas las ediciones (lo que muestra musicbrainz.org/release-group/…).
+  releaseGroupId  String?          @map("release_group_id") @db.Uuid
+  title           String
+  /// Crédito de artista tal como se imprime, con sus uniones ("Daft Punk feat. Pharrell Williams").
+  artist          String
+  /// MusicBrainz da fechas parciales: "1997", "1997-05" o "1997-05-21".
+  date            String?
+  /// Código ISO 3166-1 de dos letras, o "XW" (mundial) / "XE" (Europa).
+  country         String?
+  /// Como lo tiene MusicBrainz: UPC (12 dígitos) o EAN (13).
+  barcode         String?
+  label           String?
+  catalogNumber   String?          @map("catalog_number")
+  /// Resumen de los medios: "CD", "2×CD", "12\" Vinyl".
+  format          String?
+  /// Tipo del release group: Album, Single, EP, Compilation…
+  primaryType     String?          @map("primary_type")
+  /// El Cover Art Archive tiene portada frontal para este release.
+  hasCover        Boolean          @default(false) @map("has_cover")
+  fetchedAt       DateTime         @default(now()) @map("fetched_at") @db.Timestamptz(3)
+  tracks          Track[]
+  collectionItems CollectionItem[]
+
+  @@index([barcode])
+  @@map("releases")
+}
+
+model Track {
+  id          String  @id @default(uuid()) @db.Uuid
+  releaseId   String  @map("release_id") @db.Uuid
+  release     Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  /// Posición del medio dentro del release (disco 1, disco 2…).
+  discNumber  Int     @map("disc_number")
+  position    Int
+  /// Número tal como viene impreso: "1", "A1", "B3".
+  number      String
+  title       String
+  /// Solo cuando difiere del artista del release (compilaciones, colaboraciones).
+  artist      String?
+  /// Duración en milisegundos; MusicBrainz no siempre la tiene.
+  lengthMs    Int?    @map("length_ms")
+  recordingId String? @map("recording_id") @db.Uuid
+
+  @@unique([releaseId, discNumber, position])
+  @@map("tracks")
+}
+
+/// Un disco físico de la colección. Puede haber varias copias del mismo release.
+model CollectionItem {
+  id         String    @id @default(uuid()) @db.Uuid
+  releaseId  String    @map("release_id") @db.Uuid
+  release    Release   @relation(fields: [releaseId], references: [id])
+  /// Dónde está guardado: estante, caja…
+  location   String?
+  notes      String?
+  acquiredAt DateTime? @map("acquired_at") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([releaseId])
+  @@index([createdAt])
+  @@map("collection_items")
+}

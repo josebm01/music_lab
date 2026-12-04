@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: music_app
+      POSTGRES_PASSWORD: music_app
+      POSTGRES_DB: music_app
+      TZ: America/Mexico_City
+    # 5434 en el host: 5432 suele estar ocupado y 5433 es de my-expenses.
+    ports:
+      - "5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U music_app -d music_app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
