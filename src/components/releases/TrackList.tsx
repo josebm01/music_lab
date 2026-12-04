@@ -17,7 +17,7 @@ export function TrackList({ tracks }: { tracks: Track[] }) {
           <ol className="divide-y divide-line border-y border-line">
             {discTracks.map((track) => (
               <li key={track.id} className="flex items-center gap-4 py-3">
-                <span className="w-7 shrink-0 font-serif text-[15px] text-ink-soft tabular-nums">{track.number}</span>
+                <span className="w-7 shrink-0 text-[15px] text-ink-soft tabular-nums">{track.number}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-medium">{track.title}</p>
                   {track.artist && <p className="truncate text-[13px] text-ink-soft">{track.artist}</p>}

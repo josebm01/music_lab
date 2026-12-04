@@ -23,8 +23,6 @@
   --color-input: var(--color-line-strong);
   --color-ring: var(--color-ink-soft);
   --font-sans: var(--font-sans);
-  /* Títulos editoriales (Newsreader, cargada en layout.tsx). */
-  --font-serif: var(--font-newsreader), Georgia, serif;
   --font-heading: var(--font-sans);
   --radius-sm: 8px;
   --radius-md: 10px;

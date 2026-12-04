@@ -14,7 +14,7 @@ export default function LoginPage() {
           <DiscLogo size={64} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-serif text-[34px] leading-[1.05] font-medium tracking-[-0.015em]">{APP_NAME}</h1>
+          <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-0.015em]">{APP_NAME}</h1>
           <p className="text-[15px] text-ink-soft">Inicia sesión para ver tu colección.</p>
         </div>
       </div>
