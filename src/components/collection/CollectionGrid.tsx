@@ -154,10 +154,11 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
         <ViewToggle view={view} onChange={setView} />
       </div>
 
-      <div className="flex flex-col">
+      {/* Celular: formato y orden en renglones aparte. Escritorio: un solo renglón, formato a la izquierda y orden a la derecha. */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-6">
         {formats.length > 1 && (
           <div
-            className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]"
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-none lg:mx-0 lg:px-0"
             role="group"
             aria-label="Filtrar por formato"
           >
@@ -185,7 +186,7 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-2">
+        <div className="flex flex-wrap items-center gap-x-2 lg:ml-auto lg:justify-end">
           {SORT_SELECTS.map(({ label, icon, options }) => {
             const owns = options.some((option) => option.value === order);
             return (
@@ -207,7 +208,7 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
       {view === "spines" ? (
         <CollectionSpines items={visible} />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8 xl:grid-cols-5 2xl:grid-cols-6">
           {visible.map(({ id, release }) => {
             const kind = formatKind(release.format);
             const KindIcon = KIND_ICONS[kind];
