@@ -42,9 +42,20 @@ const RELEASE_TYPES: Record<string, string> = {
   EP: "EP",
   Broadcast: "Transmisión",
   Other: "Otro",
+  // Tipos secundarios.
+  Compilation: "Recopilación",
+  Live: "En vivo",
+  Soundtrack: "Banda sonora",
+  Remix: "Remixes",
+  "DJ-mix": "DJ mix",
+  "Mixtape/Street": "Mixtape",
+  Demo: "Demo",
+  Interview: "Entrevista",
+  Spokenword: "Hablado",
+  Audiobook: "Audiolibro",
 };
 
-/** Tipo del release group en español ("Album" → "Álbum"). */
+/** Tipo del release group en español ("Album" → "Álbum"). Sirve también para los secundarios ("Live" → "En vivo"). */
 export function releaseTypeLabel(type: string | null | undefined): string | null {
   if (!type) return null;
   return RELEASE_TYPES[type] ?? type;
@@ -76,22 +87,39 @@ export function trackCountLabel(count: number): string {
   return count === 1 ? "1\u00a0canción" : `${count}\u00a0canciones`;
 }
 
-export type FormatKind = "Vinil" | "CD" | "Casete" | "Otro";
+export type FormatKind = "Vinil" | "CD" | "Casete" | "Digital" | "Otro";
 
-/** Tipo de soporte para agrupar la colección, a partir del resumen de medios ("12\" Vinyl", "2×CD + DVD"). */
+/**
+ * Tipo de soporte para agrupar la colección, a partir del resumen de medios ("12\" Vinyl", "2×CD + DVD",
+ * "Digital Media"). Si una edición mezcla físico y digital, cuenta como física.
+ */
 export function formatKind(format: string | null | undefined): FormatKind {
   if (!format) return "Otro";
   if (/vinyl/i.test(format)) return "Vinil";
   if (/\bCD\b/.test(format)) return "CD";
   if (/cassette/i.test(format)) return "Casete";
+  if (/digital/i.test(format)) return "Digital";
   return "Otro";
 }
 
-/** Portada del Cover Art Archive; `size` es una miniatura que el propio archivo ya sirve redimensionada. */
-export function coverUrl(releaseId: string, size: 250 | 500 | 1200 = 500): string {
-  return `https://coverartarchive.org/release/${releaseId}/front-${size}`;
+export type CoverEntity = "release" | "release-group";
+
+/**
+ * Portada del Cover Art Archive; `size` es una miniatura que el propio archivo ya sirve redimensionada.
+ * La de un release group es la que MusicBrainz eligió como representativa entre sus ediciones.
+ */
+export function coverUrl(id: string, size: 250 | 500 | 1200 = 500, entity: CoverEntity = "release"): string {
+  return `https://coverartarchive.org/${entity}/${id}/front-${size}`;
 }
 
 export function musicBrainzUrl(releaseId: string): string {
   return `https://musicbrainz.org/release/${releaseId}`;
+}
+
+const MUSICBRAINZ_LINK = /musicbrainz\.org\/(release|release-group)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+
+/** Enlace a una edición o a un álbum de MusicBrainz → su tipo y MBID; `null` si el texto no es uno. */
+export function parseMusicBrainzLink(text: string): { entity: CoverEntity; id: string } | null {
+  const match = MUSICBRAINZ_LINK.exec(text);
+  return match ? { entity: match[1].toLowerCase() as CoverEntity, id: match[2].toLowerCase() } : null;
 }

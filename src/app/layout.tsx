@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { Sidebar } from "@/components/layout/Sidebar";
 import { APP_DESCRIPTION, APP_NAME, THEME_COLORS } from "@/lib/brand";
 import "./globals.css";
 
@@ -27,7 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${dmSans.variable} h-full antialiased`}>
       <body className="min-h-full">
-        {children}
+        {/* Escritorio: barra lateral fija y el contenido a la derecha. Celular: contenido a lo ancho y barra inferior. */}
+        <div className="lg:flex">
+          <Sidebar />
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
         <BottomNav />
       </body>
     </html>

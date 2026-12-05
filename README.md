@@ -1,6 +1,8 @@
 # Mis Discos
 
-PWA para administrar tu colección de discos: escanea el código de barras con la cámara del celular, encuentra la edición en [MusicBrainz](https://musicbrainz.org) y guárdala con sus canciones, duraciones y portada.
+PWA para administrar tu colección de discos: escanea el código de barras con la cámara del celular, encuentra la edición en [MusicBrainz](https://musicbrainz.org) y guárdala con sus canciones, duraciones y portada. Los discos sin código de barras (como las ediciones digitales) se buscan por artista o álbum.
+
+Está pensada primero para el celular; en escritorio usa una barra lateral y aprovecha el ancho de la pantalla.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui · PostgreSQL 17 + Prisma 7 · Better Auth (Google) · `barcode-detector` (ZXing WASM)
 
@@ -47,9 +49,13 @@ Para instalarla: en iPhone, Safari → Compartir → *Agregar a inicio*; en Andr
 ## Cómo funciona
 
 1. **Escanear** (`/scan`): la cámara lee el EAN-13 / UPC-A. Chrome en Android usa el `BarcodeDetector` nativo; en iOS se carga ZXing en WebAssembly. También puedes escribir el código.
-2. **Buscar** (`/api/lookup`): el servidor busca en MusicBrainz las ediciones con ese código. Un mismo código puede corresponder a varias ediciones, así que eliges la tuya.
-3. **Detalle** (`/releases/[mbid]`): canciones por disco, duración total, sello, país y portada. La primera vez se traen de MusicBrainz y se guardan en la base de datos.
-4. **Colección** (`/`): tus discos con portada.
+2. **Ediciones por código** (`/api/lookup`): el servidor busca en MusicBrainz las ediciones con ese código. Un mismo código puede corresponder a varias ediciones, así que eliges la tuya.
+3. **Detalle** (`/releases/[mbid]`): canciones por disco, duración total, sello, país y portada. La primera vez se traen de MusicBrainz y se guardan en la base de datos. Desde aquí lo agregas o lo quitas de la colección.
+4. **Colección** (`/`): tus discos con portada, del más reciente al más antiguo. Puedes filtrar por formato (vinil, CD, casete, digital), ordenar por fecha en que los agregaste, duración, artista o año, y cambiar entre la vista de portadas y la de lomos. En escritorio también muestra un resumen: número de discos y artistas, horas de música y cuántos hay de cada formato.
+
+### Sin código de barras
+
+**Buscar** (`/search`): escribe el artista, el álbum o los dos. Los resultados son álbumes (*release groups* de MusicBrainz), y se marcan los que ya están en tu colección. Al elegir uno, `/release-groups/[mbid]` lista sus ediciones para que escojas la tuya; si solo tiene una, abre esa directamente. También puedes pegar un enlace de MusicBrainz (de una edición o de un álbum) para ir directo. La búsqueda queda en la URL: desde el detalle, «Resultados» te regresa a ella, y al agregar un disco vuelves a los resultados para seguir agregando.
 
 MusicBrainz permite **1 petición por segundo** y pide un `User-Agent` que identifique la app con un contacto (`MUSICBRAINZ_USER_AGENT`). El servidor respeta el límite y reintenta si la API está saturada.
 

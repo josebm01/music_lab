@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ScanBarcode } from "lucide-react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { CollectionGrid } from "@/components/collection/CollectionGrid";
+import { CollectionStats } from "@/components/collection/CollectionStats";
 import { FeaturedRelease } from "@/components/collection/FeaturedRelease";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { requireUser } from "@/lib/auth";
@@ -11,8 +12,9 @@ import { listCollection } from "@/lib/collection";
 
 export default function CollectionPage() {
   return (
-    <PageContainer>
-      <header className="-mb-2 flex items-center justify-between gap-4">
+    <PageContainer wide>
+      {/* En escritorio la marca y "Cerrar sesión" están en la barra lateral. */}
+      <header className="-mb-2 flex items-center justify-between gap-4 lg:hidden">
         <p className="text-xs font-semibold tracking-[0.18em] text-ink-soft uppercase">{APP_NAME}</p>
         <SignOutButton />
       </header>
@@ -46,8 +48,13 @@ async function CollectionContent() {
 
   return (
     <>
-      {/* Con pocos discos el destacado solo repetiría la cuadrícula. */}
-      {items.length >= 3 && <FeaturedRelease release={items[0].release} />}
+      {/* Con pocos discos el destacado solo repetiría la cuadrícula. En escritorio va junto al resumen. */}
+      {items.length >= 3 && (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <FeaturedRelease release={items[0].release} />
+          <CollectionStats items={items} className="hidden lg:flex" />
+        </div>
+      )}
       <CollectionGrid items={items} />
     </>
   );
@@ -56,10 +63,13 @@ async function CollectionContent() {
 function CollectionSkeleton() {
   return (
     <div className="flex animate-pulse flex-col gap-6" aria-busy="true" aria-label="Cargando colección">
-      <div className="h-44 rounded-card bg-track" />
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="aspect-square rounded-lg bg-track" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="h-44 rounded-card bg-track lg:h-60" />
+        <div className="hidden rounded-card bg-track lg:block" />
+      </div>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className={index === 4 ? "hidden aspect-square rounded-lg bg-track xl:block" : "aspect-square rounded-lg bg-track"} />
         ))}
       </div>
     </div>

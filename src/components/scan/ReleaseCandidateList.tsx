@@ -3,15 +3,19 @@ import { ChevronRight } from "lucide-react";
 import type { ReleaseCandidate } from "@/lib/releases";
 import { CoverArt } from "@/components/shared/CoverArt";
 import { countryName, releaseSummary, releaseYear } from "@/lib/format";
+import { withSearchTerms, type SearchTerms } from "@/lib/navigation";
 
-/** Ediciones que coinciden con el código: cada una lleva a su detalle. */
-export function ReleaseCandidateList({ releases }: { releases: ReleaseCandidate[] }) {
+/**
+ * Ediciones que coinciden con el código (o de un álbum buscado por nombre): cada una lleva a su detalle.
+ * Si se llegó desde una búsqueda, `searchTerms` la pasa al detalle para poder volver a los resultados.
+ */
+export function ReleaseCandidateList({ releases, searchTerms }: { releases: ReleaseCandidate[]; searchTerms?: SearchTerms }) {
   return (
     <ul className="flex flex-col gap-2">
       {releases.map((release) => (
         <li key={release.id}>
           <Link
-            href={`/releases/${release.id}`}
+            href={withSearchTerms(`/releases/${release.id}`, searchTerms)}
             className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card hover:bg-track"
           >
             <CoverArt releaseId={release.id} alt={`Portada de ${release.title}`} className="size-16 shrink-0 rounded-xl" />
