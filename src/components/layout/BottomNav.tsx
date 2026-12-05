@@ -3,13 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { Library, ScanBarcode } from "lucide-react";
+import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-
-const ITEMS = [
-  { href: "/", label: "Colección", icon: Library, isActive: (path: string) => path === "/" || path.startsWith("/releases") },
-  { href: "/scan", label: "Escanear", icon: ScanBarcode, isActive: (path: string) => path === "/scan" },
-];
 
 // `usePathname` va dentro de Suspense para no bloquear el prerender de rutas dinámicas (/releases/[mbid]).
 // Mientras tanto se muestra la barra sin pestaña activa.
@@ -31,7 +26,7 @@ function BottomNavBar({ pathname }: { pathname: string | null }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <ul className="mx-auto flex max-w-md">
-        {ITEMS.map(({ href, label, icon: Icon, isActive }) => {
+        {NAV_ITEMS.map(({ href, label, icon: Icon, isActive }) => {
           const active = pathname !== null && isActive(pathname);
           return (
             <li key={href} className="flex-1">

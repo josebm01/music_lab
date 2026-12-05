@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { CollectionButton } from "@/components/releases/CollectionButton";
 import { TrackList } from "@/components/releases/TrackList";
+import { BackLink } from "@/components/shared/BackLink";
 import { CoverArt } from "@/components/shared/CoverArt";
 import { CoverBackdrop } from "@/components/shared/CoverBackdrop";
 import { requireUser } from "@/lib/auth";
@@ -20,27 +20,39 @@ import {
   trackCountLabel,
 } from "@/lib/format";
 import { MusicBrainzError } from "@/lib/musicbrainz";
+import { hasSearchTerms, readSearchTerms, withSearchTerms } from "@/lib/navigation";
 import { getReleaseDetail, isMbid } from "@/lib/releases";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Disco" };
 
-export default function ReleasePage({ params }: PageProps<"/releases/[mbid]">) {
+export default function ReleasePage({ params, searchParams }: PageProps<"/releases/[mbid]">) {
   return (
     <PageContainer>
-      <Link href="/" className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-control px-2 text-sm font-semibold text-ink-soft hover:text-ink">
-        <ChevronLeft className="size-5" aria-hidden />
-        Colección
-      </Link>
+      {/* Hasta saber de dónde se llegó, solo se reserva el espacio para no mostrar un destino equivocado. */}
+      <Suspense fallback={<div className="h-11" aria-hidden />}>
+        <ReleaseBackLink searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<ReleaseSkeleton />}>
-        <ReleaseContent params={params} />
+        <ReleaseContent params={params} searchParams={searchParams} />
       </Suspense>
     </PageContainer>
   );
 }
 
-async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "params">) {
+/** Desde una búsqueda (la URL trae `artist`/`album`) vuelve a sus resultados; si no, a la colección. */
+async function ReleaseBackLink({ searchParams }: Pick<PageProps<"/releases/[mbid]">, "searchParams">) {
+  const terms = readSearchTerms(await searchParams);
+  return hasSearchTerms(terms) ? (
+    <BackLink href={withSearchTerms("/search", terms)} label="Resultados" />
+  ) : (
+    <BackLink href="/" label="Colección" />
+  );
+}
+
+async function ReleaseContent({ params, searchParams }: PageProps<"/releases/[mbid]">) {
   const { mbid } = await params;
+  const searchTerms = readSearchTerms(await searchParams);
   await requireUser();
   if (!isMbid(mbid)) notFound();
 
@@ -60,12 +72,30 @@ async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "p
 
   const totalMs = release.tracks.reduce((total, track) => total + (track.lengthMs ?? 0), 0);
   const details = [
-    { label: "Formato", value: release.format },
-    { label: "Publicado", value: formatReleaseDate(release.date) },
-    { label: "País", value: countryName(release.country) },
-    { label: "Sello", value: release.label },
-    { label: "Catálogo", value: release.catalogNumber },
-    { label: "Código de barras", value: release.barcode, mono: true },
+    { 
+      label: "Formato", 
+      value: release.format 
+    },
+    { 
+      label: "Publicado", 
+      value: formatReleaseDate(release.date) 
+    },
+    { 
+      label: "País", 
+      value: countryName(release.country) 
+    },
+    { 
+      label: "Sello", 
+      value: release.label 
+    },
+    { 
+      label: "Catálogo", 
+      value: release.catalogNumber 
+    },
+    { 
+      label: "Código de barras", 
+      value: release.barcode, mono: true 
+    },
   ].filter((detail) => detail.value);
 
   return (
@@ -93,7 +123,12 @@ async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "p
                 {releaseSummary([releaseYear(release.date), countryName(release.country), release.format])}
               </p>
             </div>
-            <CollectionButton releaseId={release.id} inCollection={release._count.collectionItems > 0} />
+            <CollectionButton
+              releaseId={release.id}
+              inCollection={release._count.collectionItems > 0}
+              // Desde una búsqueda, al agregar se vuelve a los resultados para seguir agregando.
+              returnTo={hasSearchTerms(searchTerms) ? withSearchTerms("/search", searchTerms) : undefined}
+            />
           </div>
         </div>
       </section>
@@ -116,7 +151,7 @@ async function ReleaseContent({ params }: Pick<PageProps<"/releases/[mbid]">, "p
             {details.map((detail) => (
               <div key={detail.label} className="flex items-baseline justify-between gap-4 py-2.5">
                 <dt className="shrink-0 text-ink-soft">{detail.label}</dt>
-                <dd className={cn("min-w-0 text-right font-medium break-words", detail.mono && "font-mono tabular-nums")}>
+                <dd className={cn("min-w-0 text-right font-medium wrap-break-word", detail.mono && "font-mono tabular-nums")}>
                   {detail.value}
                 </dd>
               </div>

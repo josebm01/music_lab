@@ -5,7 +5,9 @@ import {
   artistCreditText,
   firstLabel,
   getRelease,
+  getReleasesInGroup,
   mediaFormat,
+  searchReleaseGroups,
   searchReleasesByBarcode,
   trackCount,
   type MbRelease,
@@ -37,7 +39,89 @@ export interface ReleaseCandidate {
  * Un mismo código puede corresponder a varias ediciones (reediciones, errores de captura), por eso es una lista.
  */
 export async function findReleasesByBarcode(barcode: string): Promise<ReleaseCandidate[]> {
-  const releases = await searchReleasesByBarcode(barcodeVariants(barcode));
+  return toCandidates(await searchReleasesByBarcode(barcodeVariants(barcode)));
+}
+
+/** Un álbum (release group) encontrado por nombre; luego se elige cuál de sus ediciones es la tuya. */
+export interface ReleaseGroupCandidate {
+  id: string;
+  title: string;
+  artist: string;
+  primaryType: string | null;
+  secondaryTypes: string[];
+  firstReleaseDate: string | null;
+  releaseCount: number | null;
+  /** Si el álbum tiene una sola edición, su MBID: se abre directo sin pasar por la lista de ediciones. */
+  onlyReleaseId: string | null;
+  /** Alguna de sus ediciones está en la colección. */
+  inCollection: boolean;
+}
+
+const TYPE_ORDER = ["Album", "EP", "Single"];
+
+function typeRank(type: string | null | undefined): number {
+  const index = TYPE_ORDER.indexOf(type ?? "");
+  return index === -1 ? TYPE_ORDER.length : index;
+}
+
+/**
+ * Álbumes por título y/o artista. Ordenados por relevancia y, a igual relevancia (p. ej. al buscar solo el
+ * artista), primero álbumes, luego EP y sencillos, y del más reciente al más antiguo.
+ */
+export async function searchAlbums(query: { artist?: string; title?: string }): Promise<ReleaseGroupCandidate[]> {
+  const groups = await searchReleaseGroups(query);
+  if (groups.length === 0) return [];
+
+  const owned = await prisma.release.findMany({
+    where: { releaseGroupId: { in: groups.map((group) => group.id) }, collectionItems: { some: {} } },
+    select: { releaseGroupId: true },
+    distinct: ["releaseGroupId"],
+  });
+  const ownedIds = new Set(owned.map((release) => release.releaseGroupId));
+
+  return groups
+    .toSorted(
+      (a, b) =>
+        (b.score ?? 0) - (a.score ?? 0) ||
+        typeRank(a["primary-type"]) - typeRank(b["primary-type"]) ||
+        (b["first-release-date"] ?? "").localeCompare(a["first-release-date"] ?? ""),
+    )
+    .map((group) => ({
+      id: group.id,
+      title: group.title,
+      artist: artistCreditText(group["artist-credit"]),
+      primaryType: group["primary-type"] ?? null,
+      secondaryTypes: group["secondary-types"] ?? [],
+      firstReleaseDate: group["first-release-date"] || null,
+      releaseCount: group.count ?? null,
+      onlyReleaseId: group.count === 1 && group.releases?.length === 1 ? group.releases[0].id : null,
+      inCollection: ownedIds.has(group.id),
+    }));
+}
+
+/**
+ * Ediciones de un álbum, de la más antigua a la más reciente (las que no tienen fecha al final), con los datos del
+ * álbum tomados de la primera. `null` si el release group no existe o no tiene ediciones.
+ */
+export async function findReleaseGroupEditions(releaseGroupId: string) {
+  const { releases, total } = await getReleasesInGroup(releaseGroupId);
+  if (releases.length === 0) return null;
+
+  const group = releases[0]["release-group"];
+  const sorted = releases.toSorted((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+  return {
+    id: releaseGroupId,
+    title: group?.title ?? releases[0].title,
+    artist: artistCreditText(group?.["artist-credit"] ?? releases[0]["artist-credit"]),
+    primaryType: group?.["primary-type"] ?? null,
+    firstReleaseDate: group?.["first-release-date"] || null,
+    total,
+    releases: await toCandidates(sorted),
+  };
+}
+
+/** Convierte releases de MusicBrainz en candidatos, marcando los que ya están en la colección. */
+async function toCandidates(releases: MbRelease[]): Promise<ReleaseCandidate[]> {
   if (releases.length === 0) return [];
 
   const owned = await prisma.collectionItem.findMany({

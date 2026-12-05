@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpDown, CalendarDays, Clock3, Disc3, MicVocal } from "lucide-react";
+import { ArrowUpDown, AudioLines, CalendarDays, CassetteTape, Clock3, Disc3, MicVocal, type LucideIcon } from "lucide-react";
 import type { CollectionEntry } from "@/lib/collection";
 import { useCollectionView } from "@/lib/collection-view";
 import { CollectionSpines } from "@/components/collection/CollectionSpines";
@@ -19,8 +19,21 @@ import {
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const KIND_ORDER: FormatKind[] = ["Vinil", "CD", "Casete", "Otro"];
-const KIND_LABELS: Record<FormatKind, string> = { Vinil: "Vinil", CD: "CD", Casete: "Casete", Otro: "Otros" };
+const KIND_ORDER: FormatKind[] = ["Vinil", "CD", "Casete", "Digital", "Otro"];
+const KIND_LABELS: Record<FormatKind, string> = {
+  Vinil: "Vinil",
+  CD: "CD",
+  Casete: "Casete",
+  Digital: "Digital",
+  Otro: "Otros",
+};
+const KIND_ICONS: Record<FormatKind, LucideIcon> = {
+  Vinil: Disc3,
+  CD: Disc3,
+  Casete: CassetteTape,
+  Digital: AudioLines,
+  Otro: Disc3,
+};
 
 type SortOrder =
   | "recent"
@@ -73,6 +86,7 @@ const SORT_SELECTS: { label: string; icon: typeof ArrowUpDown; options: SortOpti
   },
 ];
 
+// Orden alfabético en español: ignora mayúsculas y acentos ("base") y compara los números por su valor ("2" antes que "10").
 const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true });
 
 /** Compara dos valores dejando siempre al final los que faltan (sin duración, sin fecha). */
@@ -84,8 +98,10 @@ function missingLast<T>(a: T | null | undefined, b: T | null | undefined, compar
 // Fechas parciales de MusicBrainz ("1997", "1997-05-21"): como texto ya quedan en orden cronológico.
 const byDate = (direction: 1 | -1) => (a: CollectionEntry, b: CollectionEntry) =>
   missingLast(a.release.date, b.release.date, (x, y) => x.localeCompare(y) * direction);
+
 const byArtist = (direction: 1 | -1) => (a: CollectionEntry, b: CollectionEntry) =>
   collator.compare(a.release.artist, b.release.artist) * direction;
+
 const byTitle = (a: CollectionEntry, b: CollectionEntry) => collator.compare(a.release.title, b.release.title);
 
 /**
@@ -194,6 +210,9 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
         <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
           {visible.map(({ id, release }) => {
             const kind = formatKind(release.format);
+            const KindIcon = KIND_ICONS[kind];
+            // Lo que no es vinil, CD, casete ni digital (DVD, Blu-ray, SACD…) muestra el formato tal como viene.
+            const kindLabel = kind === "Otro" ? release.format : KIND_LABELS[kind];
             return (
               <li key={id}>
                 <Link href={`/releases/${release.id}`} className="group flex flex-col gap-2.5">
@@ -204,10 +223,11 @@ export function CollectionGrid({ items }: { items: CollectionEntry[] }) {
                       alt={`Portada de ${release.title}`}
                       className="rounded-lg shadow-card transition-transform group-hover:-translate-y-0.5"
                     />
-                    {kind !== "Otro" && (
-                      <span className={cn(badge, "left-2")}>
-                        <Disc3 className="size-3" aria-hidden />
-                        {KIND_LABELS[kind]}
+                    {kindLabel && (
+                      <span className={cn(badge, "left-2 max-w-[calc(50%-12px)]")}>
+                        <KindIcon className="size-3 shrink-0" aria-hidden />
+                        <span className="sr-only">Formato: </span>
+                        <span className="truncate">{kindLabel}</span>
                       </span>
                     )}
                     {release.totalMs > 0 && (

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Disc3 } from "lucide-react";
-import { coverUrl } from "@/lib/format";
+import { coverUrl, type CoverEntity } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,12 +13,15 @@ import { cn } from "@/lib/utils";
  */
 export function CoverArt({
   releaseId,
+  entity = "release",
   hasCover = true,
   size = 250,
   alt,
   className,
 }: {
+  /** MBID del release, o del release group si `entity` es "release-group". */
   releaseId: string;
+  entity?: CoverEntity;
   /** Pásalo en `false` si ya se sabe que no hay portada, para no pedirla. */
   hasCover?: boolean;
   size?: 250 | 500 | 1200;
@@ -40,7 +43,7 @@ export function CoverArt({
             ref={(img) => {
               if (img?.complete && img.naturalWidth > 0) setLoaded(true);
             }}
-            src={coverUrl(releaseId, size)}
+            src={coverUrl(releaseId, size, entity)}
             alt={alt}
             loading="lazy"
             onLoad={() => setLoaded(true)}

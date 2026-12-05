@@ -1,12 +1,32 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Check, Plus } from "lucide-react";
 import { addToCollectionAction, removeFromCollectionAction } from "@/app/releases/[mbid]/actions";
 
-/** Agrega el release a la colección o lo quita (todas sus copias). Va sobre el bloque en vino del detalle. */
-export function CollectionButton({ releaseId, inCollection }: { releaseId: string; inCollection: boolean }) {
+/**
+ * Agrega el release a la colección o lo quita (todas sus copias). Va sobre el bloque en vino del detalle.
+ * Con `returnTo` (se llegó desde una búsqueda), después de agregar navega ahí para seguir agregando.
+ */
+export function CollectionButton({
+  releaseId,
+  inCollection,
+  returnTo,
+}: {
+  releaseId: string;
+  inCollection: boolean;
+  returnTo?: string;
+}) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
+
+  function add() {
+    startTransition(async () => {
+      await addToCollectionAction(releaseId);
+      if (returnTo) router.push(returnTo);
+    });
+  }
 
   if (inCollection) {
     return (
@@ -31,7 +51,7 @@ export function CollectionButton({ releaseId, inCollection }: { releaseId: strin
     <button
       type="button"
       disabled={pending}
-      onClick={() => startTransition(() => addToCollectionAction(releaseId))}
+      onClick={add}
       className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-on-wine px-6 font-semibold text-wine hover:opacity-90 disabled:opacity-60 sm:w-fit"
     >
       <Plus className="size-5" aria-hidden />
